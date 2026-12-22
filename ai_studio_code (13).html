@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#9c5a3c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NARA" />
+  <link rel="manifest" href="manifest.json" />
+  <title>NARA — تطبيق مقهى خورفكان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f2eb;
+      --surface: #fffdf9;
+      --ink: #1f1b18;
+      --muted: #6c6259;
+      --accent: #9c5a3c;
+      --accent-soft: #ead9cc;
+      --border: rgba(31, 27, 24, 0.1);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: #ece5da;
+      color: var(--ink);
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #efe4d6, var(--bg) 55%);
+      position: relative;
+      padding-bottom: 88px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .display-font { font-family: 'Aref Ruqaa', serif; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(246, 242, 235, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand h1 { font-size: 1.65rem; color: var(--accent); line-height: 1; }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+
+    .status-pill {
+      font-size: 0.75rem;
+      background: #e6f3ea;
+      color: #1f6b3b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .view { display: none; padding: 16px 18px; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .hero-img { width: 100%; height: 185px; object-fit: cover; display: block; }
+    .hero-body { padding: 18px; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .hero-body h2 { font-size: 1.65rem; line-height: 1.3; margin-bottom: 6px; }
+    .hero-body p { font-size: 0.9rem; color: var(--muted); }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-primary, .btn-outline {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-outline { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .cat-heading {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin: 18px 0 10px;
+    }
+    .cat-heading:first-child { margin-top: 4px; }
+
+    .menu-list { display: grid; gap: 11px; }
+    .menu-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .menu-item:active { transform: scale(0.99); }
+    .menu-item img {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--accent-soft);
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-info h4 { font-size: 0.96rem; margin-bottom: 2px; }
+    .item-en { font-size: 0.74rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .item-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .price { color: var(--accent); font-weight: 700; font-size: 0.92rem; }
+    .add-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Cart */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 10px;
+    }
+    .cart-row:last-child { border-bottom: none; }
+    .cart-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field-label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 6px; }
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .order-type { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .type-btn {
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .type-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .summary-line { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700; margin: 14px 0; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 253, 249, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 30;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-item.active { color: var(--accent); font-weight: 700; }
+    .nav-icon { font-size: 1.25rem; }
+    .cart-badge {
+      position: absolute;
+      top: -2px;
+      left: 22%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Customization Modal (Bottom Sheet) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 13, 0.48);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px 24px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .close-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .opt-group { margin-top: 14px; }
+    .opt-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 8px; display: block; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="display-font">NARA</h1>
+        <span>خورفكان • السوق القديم</span>
+      </div>
+      <span class="status-pill">يغلق 11:00 م</span>
+    </header>
+
+    <div class="toast" id="toast">تمت الإضافة إلى السلة</div>
+
+    <!-- 1. الرئيسية -->
+    <section class="view active" id="view-home">
+      <div class="hero-card">
+        <img class="hero-img" src="https://images.squarespace-cdn.com/content/v1/5d6d67f2387da800015dc00e/e242ea2f-e67f-4991-85bc-6c07b48bcc73/Jude_WetCoffee_-6.jpg" alt="مقهى NARA" />
+        <div class="hero-body">
+          <span class="badge">تقييم 4.8 ★ • متوسط 1–50 د.إ</span>
+          <h2 class="display-font">لحظات هادئة على إيقاع القهوة</h2>
+          <p>اختر مشروبك وخصّص الحجم والحليب والإضافات، وأرسل طلبك مباشرة للتحضير.</p>
+          <div class="quick-actions">
+            <button type="button" class="btn-primary" onclick="switchTab('menu')">تصفح القائمة (32 صنف)</button>
+            <button type="button" class="btn-outline" onclick="switchTab('info')">الموقع والتواصل</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="display-font" style="font-size:1.45rem;margin-bottom:10px;">مختارات NARA</h3>
+      <div class="menu-list" id="featuredList"></div>
+    </section>
+
+    <!-- 2. القائمة -->
+    <section class="view" id="view-menu">
+      <input type="search" class="search-box" id="searchInput" placeholder="ابحث بالعربي أو الإنجليزي (مثلاً: لاتيه، V60، كرواسون)..." />
+      <div class="tabs" id="catTabs">
+        <button type="button" class="tab active" data-cat="all">الكل</button>
+        <button type="button" class="tab" data-cat="hot">مشروبات ساخنة</button>
+        <button type="button" class="tab" data-cat="cold">مشروبات باردة</button>
+        <button type="button" class="tab" data-cat="specialty">قهوة مختصة</button>
+        <button type="button" class="tab" data-cat="bakery">مخبوزات وفطور</button>
+        <button type="button" class="tab" data-cat="desserts">حلويات</button>
+      </div>
+      <div id="menuContainer"></div>
+    </section>
+
+    <!-- 3. السلة -->
+    <section class="view" id="view-cart">
+      <h3 class="display-font" style="font-size:1.55rem;margin-bottom:12px;">سلة الطلب</h3>
+      <div class="card-box" id="cartContainer"></div>
+
+      <div class="card-box" id="checkoutForm" style="display:none;">
+        <label class="field-label">طريقة الاستلام</label>
+        <div class="order-type">
+          <button type="button" class="type-btn active" data-type="استلام من الفرع" onclick="setOrderType(this)">استلام من الفرع</button>
+          <button type="button" class="type-btn" data-type="جلسة داخل المقهى" onclick="setOrderType(this)">جلسة داخل المقهى</button>
+        </div>
+
+        <div id="tableBox" style="display:none;">
+          <label class="field-label" for="tableNumber">رقم الطاولة</label>
+          <input type="text" class="input-field" id="tableNumber" placeholder="مثال: طاولة 4" />
+        </div>
+
+        <label class="field-label" for="customerName">الاسم</label>
+        <input type="text" class="input-field" id="customerName" placeholder="اسمك الكريم" />
+
+        <label class="field-label" for="orderNotes">ملاحظات عامة للطلب (اختياري)</label>
+        <input type="text" class="input-field" id="orderNotes" placeholder="مثال: أكواب منفصلة، مناديل إضافية..." />
+
+        <div class="summary-line">
+          <span>الإجمالي</span>
+          <span id="cartTotal">0 د.إ</span>
+        </div>
+
+        <button type="button" class="btn-primary" style="width:100%;" onclick="sendWhatsAppOrder()">إرسال الطلب عبر واتساب</button>
+      </div>
+    </section>
+
+    <!-- 4. المقهى -->
+    <section class="view" id="view-info">
+      <h3 class="display-font" style="font-size:1.55rem;margin-bottom:12px;">عن مقهى NARA</h3>
+      <div class="card-box">
+        <p style="margin-bottom:10px;"><strong>العنوان:</strong> السوق القديم، خورفكان، الشارقة</p>
+        <p style="margin-bottom:10px;"><strong>ساعات العمل:</strong> يومياً حتى الساعة 11:00 مساءً</p>
+        <p style="margin-bottom:10px;"><strong>الهاتف:</strong> 050 316 8551</p>
+        <p style="margin-bottom:14px;"><strong>الجلسات:</strong> جلسات داخلية وخارجية هادئة</p>
+        <div class="quick-actions">
+          <a class="btn-primary" href="tel:+971503168551">اتصال مباشر</a>
+          <a class="btn-outline" target="_blank" rel="noopener" href="https://maps.google.com/?q=Old+Souq+Khorfakkan">فتح الخريطة</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Bar -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-view="home" onclick="switchTab('home')">
+        <span class="nav-icon">☕</span>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-item" data-view="menu" onclick="switchTab('menu')">
+        <span class="nav-icon">📋</span>
+        <span>القائمة</span>
+      </button>
+      <button type="button" class="nav-item" data-view="cart" onclick="switchTab('cart')">
+        <span class="cart-badge" id="cartBadge">0</span>
+        <span class="nav-icon">🛍️</span>
+        <span>السلة</span>
+      </button>
+      <button type="button" class="nav-item" data-view="info" onclick="switchTab('info')">
+        <span class="nav-icon">📍</span>
+        <span>المقهى</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة التخصيص -->
+  <div class="modal-backdrop" id="itemModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle" style="font-size:1.15rem;"></h3>
+          <span id="modalSubtitle" style="font-size:0.82rem;color:var(--muted);"></span>
+        </div>
+        <button type="button" class="close-btn" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+      <button type="button" class="btn-primary" id="modalAddBtn" style="width:100%;margin-top:16px;" onclick="confirmModalAdd()"></button>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = '971503168551';
+
+    function makeThumb(emoji, bg = '#ead9cc') {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="50">${emoji}</text></svg>`
+      );
+    }
+
+    const categories = {
+      hot: 'المشروبات الساخنة',
+      cold: 'المشروبات الباردة',
+      specialty: 'القهوة المختصة والمقطرة',
+      bakery: 'المخبوزات والفطور',
+      desserts: 'الحلويات'
+    };
+
+    const sizes = [
+      { label: 'وسط (Regular)', extra: 0 },
+      { label: 'كبير (Large)', extra: 4 }
+    ];
+
+    const milks = [
+      { label: 'كامل الدسم', extra: 0 },
+      { label: 'قليل الدسم', extra: 0 },
+      { label: 'شوفان (Oat)', extra: 4 },
+      { label: 'لوز (Almond)', extra: 4 }
+    ];
+
+    const addonsList = [
+      { label: 'إكسترا شوت إسبريسو', extra: 5 },
+      { label: 'صوص كراميل', extra: 3 },
+      { label: 'صوص فانيليا', extra: 3 },
+      { label: 'صوص بندق', extra: 3 }
+    ];
+
+    const menuItems = [
+      // أولاً: المشروبات الساخنة
+      { id: 101, name: 'إسبريسو', en: 'Espresso', cat: 'hot', price: 14, img: makeThumb('☕'), variants: [{ label: 'سنقل', extra: 0 }, { label: 'دبل', extra: 4 }], hasSize: false, hasMilk: false, hasAddons: true },
+      { id: 102, name: 'أمريكانو', en: 'Americano', cat: 'hot', price: 17, img: makeThumb('☕'), hasSize: true, hasMilk: false, hasAddons: true },
+      { id: 103, name: 'كابتشينو', en: 'Cappuccino', cat: 'hot', price: 21, img: makeThumb('☕'), hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 104, name: 'فلات وايت', en: 'Flat White', cat: 'hot', price: 21, img: makeThumb('☕'), hasSize: false, hasMilk: true, hasAddons: true },
+      { id: 105, name: 'لاتيه', en: 'Café Latte', cat: 'hot', price: 22, img: makeThumb('☕'), hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 106, name: 'سبانش لاتيه', en: 'Spanish Latte', cat: 'hot', price: 24, img: makeThumb('🥛'), featured: true, hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 107, name: 'كورتادو', en: 'Cortado', cat: 'hot', price: 19, img: makeThumb('☕'), hasSize: false, hasMilk: true, hasAddons: true },
+      { id: 108, name: 'موكا', en: 'Café Mocha', cat: 'hot', price: 24, img: makeThumb('🍫'), hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 109, name: 'ماتشا لاتيه', en: 'Matcha Latte', cat: 'hot', price: 25, img: makeThumb('🍵', '#dde8d8'), hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 110, name: 'هوت شوكليت', en: 'Hot Chocolate', cat: 'hot', price: 22, img: makeThumb('🍫'), hasSize: true, hasMilk: true, hasAddons: true },
+
+      // ثانياً: المشروبات الباردة
+      { id: 201, name: 'آيس أمريكانو', en: 'Iced Americano', cat: 'cold', price: 19, img: makeThumb('🧊'), hasSize: true, hasMilk: false, hasAddons: true },
+      { id: 202, name: 'آيس لاتيه', en: 'Iced Latte', cat: 'cold', price: 23, img: makeThumb('🧊'), hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 203, name: 'آيس سبانش لاتيه', en: 'Iced Spanish Latte', cat: 'cold', price: 26, img: makeThumb('🧋'), featured: true, hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 204, name: 'آيس ماتشا لاتيه', en: 'Iced Matcha Latte', cat: 'cold', price: 26, img: makeThumb('🍵', '#dde8d8'), hasSize: true, hasMilk: true, hasAddons: true },
+      { id: 205, name: 'كولد برو', en: 'Cold Brew', cat: 'cold', price: 23, img: makeThumb('🥃'), hasSize: true, hasMilk: false, hasAddons: true },
+      { id: 206, name: 'آيس كركديه', en: 'Iced Hibiscus', cat: 'cold', price: 21, img: makeThumb('🌺', '#f3d6d8'), hasSize: true, hasMilk: false, hasAddons: false },
+      { id: 207, name: 'موهيتو', en: 'Mojito', cat: 'cold', price: 24, img: makeThumb('🍹', '#d9ecdf'), variants: [{ label: 'فراولة', extra: 0 }, { label: 'توت أزرق', extra: 0 }, { label: 'باشون فروت', extra: 0 }, { label: 'ليمون ونعناع', extra: 0 }], hasSize: true, hasMilk: false, hasAddons: false },
+      { id: 208, name: 'آيس تي', en: 'Peach / Lemon Iced Tea', cat: 'cold', price: 22, img: 'https://www.cubesnjuliennes.com/wp-content/uploads/2021/09/Peach-Iced-Tea-Recipe-500x500.jpg', featured: true, variants: [{ label: 'خوخ', extra: 0 }, { label: 'ليمون', extra: 0 }], hasSize: true, hasMilk: false, hasAddons: false },
+
+      // ثالثاً: القهوة المختصة والمقطرة
+      { id: 301, name: 'V60', en: 'Specialty Pour Over', cat: 'specialty', price: 24, img: 'https://coffeebros.com/cdn/shop/files/Pour-over-recipe-step-4-bloom-your-coffee-for-one-or-two-minutes.jpg?v=1679228423&width=1500', featured: true, tempChoice: ['حار', 'بارد'], origins: ['إثيوبي', 'كولومبي'] },
+      { id: 302, name: 'كيمكس', en: 'Chemex', cat: 'specialty', price: 28, img: 'https://coffeebros.com/cdn/shop/files/Pour-over-recipe-step-4-bloom-your-coffee-for-one-or-two-minutes.jpg?v=1679228423&width=1500', origins: ['إثيوبي', 'كولومبي'] },
+
+      // رابعاً: المخبوزات والفطور
+      { id: 401, name: 'كرواسون زبدة', en: 'Butter Croissant', cat: 'bakery', price: 19, img: makeThumb('🥐'), featured: true },
+      { id: 402, name: 'كرواسون لوز', en: 'Almond Croissant', cat: 'bakery', price: 22, img: makeThumb('🥐') },
+      { id: 403, name: 'كرواسون زعتر / جبن', en: 'Zaatar / Cheese Croissant', cat: 'bakery', price: 21, img: makeThumb('🥐'), variants: [{ label: 'زعتر', extra: 0 }, { label: 'جبن', extra: 0 }] },
+      { id: 404, name: 'بان أو شوكولا', en: 'Pain au Chocolat', cat: 'bakery', price: 20, img: makeThumb('🥐') },
+      { id: 405, name: 'توست أفوكادو', en: 'Avocado Toast', cat: 'bakery', price: 34, img: makeThumb('🥑', '#e3ebd9') },
+      { id: 406, name: 'ساندويتش حلومي', en: 'Halloumi Sandwich', cat: 'bakery', price: 32, img: makeThumb('🥪') },
+      { id: 407, name: 'ساندويتش تركي وجبن', en: 'Turkey & Cheese Sandwich', cat: 'bakery', price: 32, img: makeThumb('🥪') },
+
+      // خامساً: الحلويات
+      { id: 501, name: 'تشيز كيك سان سيباستيان', en: 'San Sebastian Cheesecake • مع صوص شوكولاتة', cat: 'desserts', price: 34, img: makeThumb('🍰'), featured: true },
+      { id: 502, name: 'تيراميسو', en: 'Tiramisu', cat: 'desserts', price: 32, img: makeThumb('🍰') },
+      { id: 503, name: 'براونيز', en: 'Brownies', cat: 'desserts', price: 22, img: makeThumb('🍫') },
+      { id: 504, name: 'كوكيز', en: 'Cookies', cat: 'desserts', price: 18, img: makeThumb('🍪'), variants: [{ label: 'كلاسيك', extra: 0 }, { label: 'دبل شوكليت', extra: 2 }] },
+      { id: 505, name: 'كيكة العسل', en: 'Honey Cake', cat: 'desserts', price: 30, img: makeThumb('🍯', '#f4e5c8') },
+      { id: 506, name: 'فرنش توست', en: 'French Toast', cat: 'desserts', price: 36, img: makeThumb('🍞') }
+    ];
+
+    let currentCat = 'all';
+    let orderType = 'استلام من الفرع';
+    let cart = JSON.parse(localStorage.getItem('nara_cart_v2') || '[]');
+    let modalState = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function saveCart() {
+      localStorage.setItem('nara_cart_v2', JSON.stringify(cart));
+    }
+
+    function switchTab(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === viewName));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderItemCard(item) {
+      return `
+        <article class="menu-item" onclick="openModal(${item.id})">
+          <img src="${item.img}" alt="${item.name}" loading="lazy" />
+          <div class="item-info">
+            <h4>${item.name}</h4>
+            <span class="item-en">${item.en}</span>
+            <div class="item-bottom">
+              <span class="price">${item.price} د.إ</span>
+              <button type="button" class="add-btn" onclick="event.stopPropagation(); openModal(${item.id})">+ تخصيص</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMenu() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = menuItems.filter(i => {
+        const matchCat = currentCat === 'all' || i.cat === currentCat;
+        const matchQuery = !query || i.name.toLowerCase().includes(query) || i.en.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const container = document.getElementById('menuContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:24px;">لا توجد أصناف مطابقة.</p>';
+      } else if (currentCat === 'all' && !query) {
+        container.innerHTML = Object.entries(categories).map(([catKey, catTitle]) => {
+          const group = filtered.filter(i => i.cat === catKey);
+          return group.length ? `<h3 class="display-font cat-heading">${catTitle}</h3><div class="menu-list">${group.map(renderItemCard).join('')}</div>` : '';
+        }).join('');
+      } else {
+        container.innerHTML = `<div class="menu-list">${filtered.map(renderItemCard).join('')}</div>`;
+      }
+
+      document.getElementById('featuredList').innerHTML = menuItems.filter(i => i.featured).map(renderItemCard).join('');
+    }
+
+    function openModal(id) {
+      const item = menuItems.find(i => i.id === id);
+      if (!item) return;
+
+      modalState = {
+        item,
+        variantIdx: item.variants ? 0 : null,
+        tempIdx: item.tempChoice ? 0 : null,
+        originIdx: item.origins ? 0 : null,
+        sizeIdx: item.hasSize ? 0 : null,
+        milkIdx: item.hasMilk ? 0 : null,
+        addons: []
+      };
+
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalSubtitle').textContent = item.en;
+      renderModalOptions();
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('itemModal').classList.remove('open');
+      modalState = null;
+    }
+
+    function renderModalOptions() {
+      const { item } = modalState;
+      let html = '';
+
+      if (item.variants) {
+        html += `<div class="opt-group"><span class="opt-title">النوع / النكهة</span><div class="chip-wrap">` +
+          item.variants.map((v, idx) => `<button type="button" class="chip ${modalState.variantIdx===idx?'selected':''}" onclick="selectOpt('variantIdx',${idx})">${v.label}${v.extra ? ` (+${v.extra} د.إ)` : ''}</button>`).join('') +
+          `</div></div>`;
+      }
+
+      if (item.tempChoice) {
+        html += `<div class="opt-group"><span class="opt-title">التقديم</span><div class="chip-wrap">` +
+          item.tempChoice.map((t, idx) => `<button type="button" class="chip ${modalState.tempIdx===idx?'selected':''}" onclick="selectOpt('tempIdx',${idx})">${t}</button>`).join('') +
+          `</div></div>`;
+      }
+
+      if (item.origins) {
+        html += `<div class="opt-group"><span class="opt-title">المحصول</span><div class="chip-wrap">` +
+          item.origins.map((o, idx) => `<button type="button" class="chip ${modalState.originIdx===idx?'selected':''}" onclick="selectOpt('originIdx',${idx})">${o}</button>`).join('') +
+          `</div></div>`;
+      }
+
+      if (item.hasSize) {
+        html += `<div class="opt-group"><span class="opt-title">الحجم</span><div class="chip-wrap">` +
+          sizes.map((s, idx) => `<button type="button" class="chip ${modalState.sizeIdx===idx?'selected':''}" onclick="selectOpt('sizeIdx',${idx})">${s.label}${s.extra ? ` (+${s.extra} د.إ)` : ''}</button>`).join('') +
+          `</div></div>`;
+      }
+
+      if (item.hasMilk) {
+        html += `<div class="opt-group"><span class="opt-title">نوع الحليب</span><div class="chip-wrap">` +
+          milks.map((m, idx) => `<button type="button" class="chip ${modalState.milkIdx===idx?'selected':''}" onclick="selectOpt('milkIdx',${idx})">${m.label}${m.extra ? ` (+${m.extra} د.إ)` : ''}</button>`).join('') +
+          `</div></div>`;
+      }
+
+      if (item.hasAddons) {
+        html += `<div class="opt-group"><span class="opt-title">الإضافات (اختياري)</span><div class="chip-wrap">` +
+          addonsList.map((a, idx) => `<button type="button" class="chip ${modalState.addons.includes(idx)?'selected':''}" onclick="toggleAddon(${idx})">${a.label} (+${a.extra} د.إ)</button>`).join('') +
+          `</div></div>`;
+      }
+
+      html += `<div class="opt-group"><label class="opt-title" for="itemNoteInput">ملاحظات على الصنف</label><input type="text" id="itemNoteInput" class="input-field" placeholder="مثال: بدون سكر، ثلج قليل..." /></div>`;
+
+      document.getElementById('modalBody').innerHTML = html;
+      updateModalTotal();
+    }
+
+    function selectOpt(key, idx) {
+      modalState[key] = idx;
+      renderModalOptions();
+    }
+
+    function toggleAddon(idx) {
+      const pos = modalState.addons.indexOf(idx);
+      if (pos >= 0) modalState.addons.splice(pos, 1);
+      else modalState.addons.push(idx);
+      renderModalOptions();
+    }
+
+    function calcModalUnitPrice() {
+      const { item } = modalState;
+      let total = item.price;
+      if (item.variants && modalState.variantIdx !== null) total += item.variants[modalState.variantIdx].extra;
+      if (item.hasSize && modalState.sizeIdx !== null) total += sizes[modalState.sizeIdx].extra;
+      if (item.hasMilk && modalState.milkIdx !== null) total += milks[modalState.milkIdx].extra;
+      modalState.addons.forEach(idx => { total += addonsList[idx].extra; });
+      return total;
+    }
+
+    function updateModalTotal() {
+      document.getElementById('modalAddBtn').textContent = `إضافة إلى السلة • ${calcModalUnitPrice()} د.إ`;
+    }
+
+    function confirmModalAdd() {
+      const { item } = modalState;
+      const details = [];
+      if (item.variants && modalState.variantIdx !== null) details.push(item.variants[modalState.variantIdx].label);
+      if (item.tempChoice && modalState.tempIdx !== null) details.push(item.tempChoice[modalState.tempIdx]);
+      if (item.origins && modalState.originIdx !== null) details.push(item.origins[modalState.originIdx]);
+      if (item.hasSize && modalState.sizeIdx !== null) details.push(sizes[modalState.sizeIdx].label);
+      if (item.hasMilk && modalState.milkIdx !== null) details.push(`حليب ${milks[modalState.milkIdx].label}`);
+      modalState.addons.forEach(idx => details.push(addonsList[idx].label));
+
+      const note = document.getElementById('itemNoteInput').value.trim();
+      if (note) details.push(`ملاحظة: ${note}`);
+
+      const unitPrice = calcModalUnitPrice();
+      const detailsText = details.join(' • ');
+      const cartKey = `${item.id}|${detailsText}`;
+
+      const existing = cart.find(c => c.cartKey === cartKey);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ cartKey, id: item.id, name: item.name, unitPrice, details: detailsText, qty: 1 });
+      }
+
+      saveCart();
+      renderCart();
+      closeModal();
+      showToast('تمت الإضافة إلى السلة');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+    }
+
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalCount = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+      document.getElementById('cartBadge').textContent = totalCount;
+      document.getElementById('cartTotal').textContent = `${totalPrice} د.إ`;
+
+      const container = document.getElementById('cartContainer');
+      const form = document.getElementById('checkoutForm');
+
+      if (!cart.length) {
+        container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px 0;">السلة فارغة حالياً. تصفح القائمة واختر طلبك!</p>';
+        form.style.display = 'none';
+        return;
+      }
+
+      form.style.display = 'block';
+      container.innerHTML = cart.map((i, idx) => `
+        <div class="cart-row">
+          <div>
+            <strong>${escapeHtml(i.name)}</strong>
+            ${i.details ? `<div class="cart-meta">${escapeHtml(i.details)}</div>` : ''}
+            <div style="font-size:0.84rem;color:var(--accent);font-weight:700;margin-top:3px;">${i.unitPrice * i.qty} د.إ</div>
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+            <span>${i.qty}</span>
+            <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setOrderType(btn) {
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      orderType = btn.dataset.type;
+      document.getElementById('tableBox').style.display = orderType === 'جلسة داخل المقهى' ? 'block' : 'none';
+    }
+
+    function sendWhatsAppOrder() {
+      if (!cart.length) return;
+      const name = document.getElementById('customerName').value.trim() || 'ضيف NARA';
+      const table = document.getElementById('tableNumber').value.trim();
+      const notes = document.getElementById('orderNotes').value.trim();
+      const total = cart.reduce((sum, i) => sum + i.unitPrice * i.qty, 0);
+
+      let msg = `*طلب جديد - مقهى NARA (خورفكان)*\n`;
+      msg += `الاسم: ${name}\n`;
+      msg += `نوع الطلب: ${orderType}`;
+      if (orderType === 'جلسة داخل المقهى' && table) msg += ` (${table})`;
+      msg += `\n\n*الأصناف:*\n`;
+      cart.forEach(i => {
+        msg += `• ${i.name} × ${i.qty} = ${i.unitPrice * i.qty} د.إ\n`;
+        if (i.details) msg += `  (${i.details})\n`;
+      });
+      msg += `\n*الإجمالي: ${total} د.إ*`;
+      if (notes) msg += `\nملاحظات عامة: ${notes}`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    document.querySelectorAll('#catTabs .tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#catTabs .tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderMenu);
+
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
